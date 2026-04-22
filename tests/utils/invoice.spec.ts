@@ -1,5 +1,6 @@
 import bolt11 from "bolt11";
 
+import { config } from "../../src/config";
 import {
     decodeInvoice,
     extractAddress,
@@ -124,5 +125,45 @@ describe("invoice", () => {
                 expect(result.satoshis).toBe(expectedSats);
             },
         );
+    });
+
+    test("should decode signet invoices with custom bolt11 signet network", async () => {
+        const signetInvoice =
+            "lntbs623210n1pj8hfdspp5mhcxq3qgzn779zs0c02na32henclzt55uga68kck6tknyw0y59qsdqqcqzzsxqyz5vqsp54wll9s5jphgcjqzpnamqeszvfdz937pjels2cqr84pltjsqv2asq9qyyssq49028nqec7uz5vk73peg5a4fkxhltw90kkmupfradjp0sus6g5zxs6njedk8ml3qgdls3dfjfvd7z3py5qgst9fnzz5pwcr5564sf6sqh86g8j";
+        const decodeSpy = vi
+            .spyOn(bolt11, "decode")
+            .mockImplementation((_invoice, network) => {
+                expect(network).toEqual({
+                    bech32: "tbs",
+                    pubKeyHash: 111,
+                    scriptHash: 196,
+                    validWitnessVersions: [0, 1],
+                });
+
+                return {
+                    millisatoshis: "62321000",
+                    tags: [
+                        {
+                            tagName: "payment_hash",
+                            data: "ddf060440814fde28a0fc3d53ec557ccf1f12e94e23ba3db16d2ed3239e4a141",
+                        },
+                    ],
+                } as ReturnType<typeof bolt11.decode>;
+            });
+        const originalNetwork = config.network;
+
+        try {
+            config.network = "signet";
+
+            const result = await decodeInvoice(signetInvoice);
+
+            expect(result.satoshis).toBe(62321);
+            expect(result.preimageHash).toBe(
+                "ddf060440814fde28a0fc3d53ec557ccf1f12e94e23ba3db16d2ed3239e4a141",
+            );
+        } finally {
+            config.network = originalNetwork;
+            decodeSpy.mockRestore();
+        }
     });
 });

@@ -272,6 +272,7 @@ const HardwareDerivationPaths = (props: {
                 };
 
             case "testnet":
+            case "signet":
                 return {
                     ...derivationPaths,
                     ...derivationPathsTestnet,

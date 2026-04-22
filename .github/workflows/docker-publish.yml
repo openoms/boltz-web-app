@@ -2,6 +2,32 @@ name: Docker
 
 on:
   workflow_dispatch:
+    inputs:
+      image_repository:
+        description: Docker image repository
+        required: false
+        default: boltz/web-app
+      image_tag:
+        description: Docker image tag
+        required: false
+        default: latest
+      network:
+        description: Frontend network config to bake into the bundle
+        required: false
+        default: mainnet
+      platforms:
+        description: Target platforms for the manifest list
+        required: false
+        default: linux/amd64,linux/arm64
+      vite_boltz_api_url:
+        description: Optional API base URL override
+        required: false
+        default: ""
+      push_latest:
+        description: Also tag the image as latest
+        required: false
+        type: boolean
+        default: false
   push:
     branches: ["main"]
 
@@ -28,5 +54,12 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Push backend image
-        run: docker buildx build --push --platform linux/amd64,linux/arm64 --build-arg NETWORK=regtest -t boltz/web-app:latest .
+      - name: Push web app image
+        env:
+          IMAGE_REPOSITORY: ${{ github.event.inputs.image_repository || 'boltz/web-app' }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || 'latest' }}
+          NETWORK: ${{ github.event.inputs.network || 'mainnet' }}
+          PLATFORMS: ${{ github.event.inputs.platforms || 'linux/amd64,linux/arm64' }}
+          VITE_BOLTZ_API_URL: ${{ github.event.inputs.vite_boltz_api_url || '' }}
+          PUSH_LATEST: ${{ github.event.inputs.push_latest || 'false' }}
+        run: ./docker-publish.sh

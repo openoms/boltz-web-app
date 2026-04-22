@@ -6,7 +6,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
 
-ARG NETWORK=mainnet
+ARG NETWORK=signet
+ARG VITE_BOLTZ_API_URL
+
+ENV VITE_BOLTZ_API_URL=${VITE_BOLTZ_API_URL}
 
 RUN npm run $NETWORK
 RUN if [ "$NETWORK" = "pro" ]; then npm run build:pro; else npm run build:regular; fi

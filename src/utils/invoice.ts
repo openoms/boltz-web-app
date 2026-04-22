@@ -38,8 +38,31 @@ export const maxExpiryHours = 24;
 const bolt11Prefixes = {
     mainnet: "lnbc",
     testnet: "lntb",
+    signet: "lntbs",
     regtest: "lnbcrt",
 };
+
+const signetBolt11Network = {
+    bech32: "tbs",
+    // Signet uses testnet-style base58 versions with a dedicated bech32 HRP.
+    pubKeyHash: 111,
+    scriptHash: 196,
+    validWitnessVersions: [0, 1],
+};
+
+const getBolt11DecodeNetwork = (invoice: string) => {
+    if (
+        config.network === "signet" &&
+        invoice.toLowerCase().startsWith(bolt11Prefixes.signet)
+    ) {
+        return signetBolt11Network;
+    }
+
+    return undefined;
+};
+
+export const decodeBolt11Invoice = (invoice: string) =>
+    bolt11.decode(invoice, getBolt11DecodeNetwork(invoice));
 
 const bip353Prefix = "₿";
 
@@ -47,7 +70,7 @@ export const decodeInvoice = async (
     invoice: string,
 ): Promise<{ type: InvoiceType; satoshis: number; preimageHash: string }> => {
     try {
-        const decoded = bolt11.decode(invoice);
+        const decoded = decodeBolt11Invoice(invoice);
         const sats = BigNumber(decoded.millisatoshis || 0)
             .dividedBy(1000)
             .integerValue(BigNumber.ROUND_HALF_UP)
@@ -55,9 +78,8 @@ export const decodeInvoice = async (
         return {
             satoshis: sats,
             type: InvoiceType.Bolt11,
-            preimageHash: decoded.tags.find(
-                (tag) => tag.tagName === "payment_hash",
-            ).data as string,
+            preimageHash: decoded.tags.find((tag) => tag.tagName === "payment_hash")
+                .data as string,
         };
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

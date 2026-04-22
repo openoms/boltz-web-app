@@ -336,6 +336,7 @@ const etherSwapCodeHashes = () => {
             ];
 
         case "testnet":
+        case "signet":
             return [
                 "0xd9a282305f30590b3df70c3c1f9338b042a97dff12736794e9de2cdabf8542c1",
                 "0xb8f6205d7fecc5b7a577519c7ec40af594f929d150c05bf84e1f94b7472dd783",

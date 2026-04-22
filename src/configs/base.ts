@@ -39,7 +39,7 @@ export type ExplorerUrl = Url & {
 
 export type Config = {
     apiUrl?: Url;
-    network?: "mainnet" | "testnet" | "regtest";
+    network?: "mainnet" | "testnet" | "signet" | "regtest";
     isBoltzClient?: boolean;
     boltzClientApiUrl?: string;
     isBeta?: boolean;
