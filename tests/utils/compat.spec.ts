@@ -1,8 +1,10 @@
 import { networks } from "bitcoinjs-lib";
 import { networks as LiquidNetworks } from "liquidjs-lib";
 
+import { config } from "../../src/config";
 import { BTC, LBTC, LN } from "../../src/consts/Assets";
 import {
+    decodeAddress,
     getNetwork,
     isConfidentialAddress,
     probeUserInput,
@@ -12,13 +14,31 @@ describe("parse network correctly", () => {
     test.each`
         asset   | network      | expected
         ${BTC}  | ${"mainnet"} | ${networks.bitcoin}
+        ${BTC}  | ${"signet"}  | ${networks.testnet}
         ${BTC}  | ${"testnet"} | ${networks.testnet}
         ${BTC}  | ${"regtest"} | ${networks.regtest}
         ${LBTC} | ${"mainnet"} | ${LiquidNetworks.liquid}
+        ${LBTC} | ${"signet"}  | ${LiquidNetworks.testnet}
         ${LBTC} | ${"testnet"} | ${LiquidNetworks.testnet}
         ${LBTC} | ${"regtest"} | ${LiquidNetworks.regtest}
     `("$asset $network", ({ asset, network, expected }) => {
         expect(getNetwork(asset, network)).toEqual(expected);
+    });
+
+    test("should decode signet taproot BTC addresses with signet config", () => {
+        const previousNetwork = config.network;
+        config.network = "signet";
+
+        try {
+            expect(() =>
+                decodeAddress(
+                    BTC,
+                    "tb1p3n0v6hxljkfpzf9a8e3k3t5dx9xu8nr0gzxz4k0yglug75e6hdpq3756yc",
+                ),
+            ).not.toThrow();
+        } finally {
+            config.network = previousNetwork;
+        }
     });
 
     test.each`

@@ -155,11 +155,15 @@ const getNetwork = (
     network?: string,
 ): Network | LiquidNetwork => {
     network = network ?? config.network;
+    const normalizedNetwork = network === "signet" ? "testnet" : network;
+
     if (asset === LBTC) {
-        const liquidNet = network === "mainnet" ? "liquid" : network;
+        const liquidNet =
+            normalizedNetwork === "mainnet" ? "liquid" : normalizedNetwork;
         return LiquidNetworks[liquidNet] as LiquidNetwork;
     } else {
-        const bitcoinNet = network === "mainnet" ? "bitcoin" : network;
+        const bitcoinNet =
+            normalizedNetwork === "mainnet" ? "bitcoin" : normalizedNetwork;
         return networks[bitcoinNet] as Network;
     }
 };
