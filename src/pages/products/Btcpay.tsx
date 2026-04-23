@@ -4,7 +4,6 @@ import {
 } from "solid-icons/bs";
 import { BsChatFill as ChatIcon } from "solid-icons/bs";
 import { FaSolidRobot as AutoSwapIcon } from "solid-icons/fa";
-import { IoWater as LiquidIcon } from "solid-icons/io";
 import { OcLinkexternal2 } from "solid-icons/oc";
 import { RiArrowsDragMove2Fill as FlexibleIcon } from "solid-icons/ri";
 import { For } from "solid-js";
@@ -77,15 +76,6 @@ const Btcpay = () => {
                                     ),
                                     description: t(
                                         "boltz_plugin_feature_flexible_description",
-                                    ),
-                                },
-                                {
-                                    icon: <LiquidIcon size={iconSize} />,
-                                    title: t(
-                                        "boltz_plugin_feature_liquid_title",
-                                    ),
-                                    description: t(
-                                        "boltz_plugin_feature_liquid_description",
                                     ),
                                 },
                                 {

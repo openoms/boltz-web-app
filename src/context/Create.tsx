@@ -12,7 +12,7 @@ import {
 import type { Accessor, JSX, Setter } from "solid-js";
 
 import { config } from "../config";
-import { type AssetType, BTC, LBTC, LN, RBTC, assets } from "../consts/Assets";
+import { type AssetType, BTC, LBTC, LN, RBTC } from "../consts/Assets";
 import { Side, SwapType, UrlParam } from "../consts/Enums";
 import type { DictKey } from "../i18n/i18n";
 import { getAddress, getNetwork } from "../utils/compat";
@@ -98,7 +98,13 @@ const setDestination = (
 ): { destinationAsset?: string; destination?: string } => {
     const destination = getUrlParam("destination");
     if (urlParamIsSet(destination)) {
-        for (const { isValid, action } of Object.values(handleDestination)) {
+        for (const [asset, { isValid, action }] of Object.entries(
+            handleDestination,
+        )) {
+            if (!isConfiguredAsset(asset)) {
+                continue;
+            }
+
             if (isValid(destination)) {
                 return action(destination, {
                     setOnchainAddress,
@@ -110,7 +116,10 @@ const setDestination = (
             }
         }
 
-        if (receiveAsset === BTC || receiveAsset === LBTC) {
+        if (
+            (receiveAsset === BTC || receiveAsset === LBTC) &&
+            isConfiguredAsset(receiveAsset)
+        ) {
             setOnchainAddress(destination);
             setAssetReceive(receiveAsset);
             setAddressValid(false);
@@ -127,8 +136,9 @@ const setDestination = (
     return { destinationAsset: undefined, destination: undefined };
 };
 
-const isValidAsset = (asset: string) =>
-    urlParamIsSet(asset) && assets.includes(asset);
+const isConfiguredAsset = (asset: string): asset is AssetType =>
+    urlParamIsSet(asset) &&
+    (asset === LN || config.assets[asset] !== undefined);
 
 const parseAmount = (amount: string): BigNumber | undefined => {
     if (!urlParamIsSet(amount)) {
@@ -165,13 +175,13 @@ const handleUrlParams = (
         receiveAsset,
     );
 
-    if (isValidAsset(sendAsset)) {
+    if (isConfiguredAsset(sendAsset)) {
         setAssetSend(sendAsset);
     }
 
     // The type of the destination takes precedence
     if (destinationAsset === undefined) {
-        if (isValidAsset(receiveAsset)) {
+        if (isConfiguredAsset(receiveAsset)) {
             setAssetReceive(receiveAsset);
         }
     }
@@ -272,7 +282,8 @@ export type CreateContextType = {
 const CreateContext = createContext<CreateContextType>();
 
 const CreateProvider = (props: { children: JSX.Element }) => {
-    const defaultSelection = Object.keys(config.assets)[0];
+    const defaultSelection =
+        config.assets[BTC] !== undefined ? BTC : Object.keys(config.assets)[0];
     const navigate = useNavigate();
 
     const [swapType, setSwapType] = createSignal<SwapType>(SwapType.Submarine);
@@ -292,6 +303,16 @@ const CreateProvider = (props: { children: JSX.Element }) => {
     // eslint-disable-next-line solid/reactivity
     const [assetSend, setAssetSend] = makePersisted(createSignal(LN), {
         name: "assetSend",
+    });
+
+    createEffect(() => {
+        if (!isConfiguredAsset(assetReceive())) {
+            setAssetReceive(defaultSelection);
+        }
+
+        if (!isConfiguredAsset(assetSend())) {
+            setAssetSend(LN);
+        }
     });
 
     createEffect(() => {

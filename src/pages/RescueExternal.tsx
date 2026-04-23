@@ -27,6 +27,7 @@ import SwapList, { getSwapListHeight, sortSwaps } from "../components/SwapList";
 import SwapListLogs from "../components/SwapListLogs";
 import SettingsCog from "../components/settings/SettingsCog";
 import SettingsMenu from "../components/settings/SettingsMenu";
+import { config } from "../config";
 import { paginationLimit } from "../consts/Pagination";
 import { useGlobalContext } from "../context/Global";
 import { usePayContext } from "../context/Pay";
@@ -515,14 +516,16 @@ const RescueExternal = () => {
     const params = useParams();
     const navigate = useNavigate();
 
-    const tabBtc = { name: "Bitcoin / Liquid", value: "btc" };
+    const tabBtc = { name: "Bitcoin", value: "btc" };
     const tabRsk = { name: "Rootstock", value: "rsk" };
 
-    const selected = () => params.type ?? tabBtc.value;
+    const rskEnabled = config.assets.RBTC !== undefined;
+    const selected = () =>
+        params.type === tabRsk.value && rskEnabled ? tabRsk.value : tabBtc.value;
 
     const rskAvailable =
-        import.meta.env.VITE_RSK_LOG_SCAN_ENDPOINT !== undefined;
-    if (!rskAvailable) {
+        rskEnabled && import.meta.env.VITE_RSK_LOG_SCAN_ENDPOINT !== undefined;
+    if (rskEnabled && !rskAvailable) {
         log.warn("RSK log scan endpoint not available");
     }
 
@@ -554,7 +557,7 @@ const RescueExternal = () => {
                     <Show when={selected() === tabBtc.value}>
                         <RefundBtcLike />
                     </Show>
-                    <Show when={selected() === tabRsk.value}>
+                    <Show when={rskAvailable && selected() === tabRsk.value}>
                         <RefundRsk />
                     </Show>
                     <SettingsMenu />

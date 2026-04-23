@@ -2,7 +2,6 @@ import { BiSolidServer } from "solid-icons/bi";
 import { BsGithub } from "solid-icons/bs";
 import { FaSolidCarrot as TaprootIcon } from "solid-icons/fa";
 import { FaSolidRobot as AutoSwapIcon } from "solid-icons/fa";
-import { IoWater as LiquidIcon } from "solid-icons/io";
 import { OcLinkexternal2 } from "solid-icons/oc";
 import { For } from "solid-js";
 
@@ -44,7 +43,7 @@ const Client = () => {
                             <div class="terminal-line">
                                 <span class="green">? </span>Which currency
                                 should autoswaps be performed on?{" "}
-                                <span class="cyan">LBTC</span>
+                                <span class="cyan">BTC</span>
                             </div>
                             <div class="terminal-line">
                                 <span class="green">? </span>Which type of swaps
@@ -94,13 +93,6 @@ const Client = () => {
                                     title: t("boltz_client_autoswap_title"),
                                     description: t(
                                         "boltz_client_autoswap_description",
-                                    ),
-                                },
-                                {
-                                    icon: <LiquidIcon size={iconSize} />,
-                                    title: t("boltz_client_liquid_title"),
-                                    description: t(
-                                        "boltz_client_liquid_description",
                                     ),
                                 },
                             ]}>
