@@ -6,6 +6,7 @@ import substack from "../assets/substack.svg";
 import { config } from "../config";
 import { useGlobalContext } from "../context/Global";
 import "../style/footer.scss";
+import { getReferral } from "../utils/helper";
 import ExternalLink from "./ExternalLink";
 
 const Footer = () => {
@@ -89,6 +90,7 @@ const Footer = () => {
                     href={`${config.repoUrl}/commit/${__GIT_COMMIT__}`}>
                     {__GIT_COMMIT__}
                 </ExternalLink>
+                , referral: <span class="referral-id">{getReferral()}</span>
             </p>
             <p>{t("footer")}</p>
         </footer>

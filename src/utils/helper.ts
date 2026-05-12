@@ -30,15 +30,9 @@ export const isIos = () =>
 export const isMobile = () =>
     isIos() || !!navigator.userAgent.match(/android|blackberry/gi) || false;
 
-export const getRegularReferral = (): string =>
-    isMobile() ? "boltz_webapp_mobile" : "boltz_webapp_desktop";
+export const getRegularReferral = (): string => "blink";
 
-export const getReferral = (): string => {
-    if (config.isPro) {
-        return "pro";
-    }
-    return getRegularReferral();
-};
+export const getReferral = (): string => "blink";
 
 export const parseBlindingKey = (swap: SomeSwap, isRefund: boolean) => {
     let blindingKey: string | undefined;
