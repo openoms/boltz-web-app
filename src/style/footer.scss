@@ -25,6 +25,13 @@
 }
 .version {
     font-size: 10px;
+
+    .referral-id {
+        color: var(--color-text);
+        opacity: 0.65;
+        font-weight: 800;
+    }
+
     a {
         color: var(--color-text);
         opacity: 0.4;
